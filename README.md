@@ -29,13 +29,6 @@ MiniCRM is a lightweight Blazor CRM for managing customers and tracking opportun
 - Use the app's English and Finnish UI translations.
 
 
-## Architecture and project documentation
-
-- [Project plan and system overview](docs/architecture/projectplan.md)
-- [Database model diagram (DGML)](docs/architecture/AppDbContext.dgml)
-- database plan and architecture [here](docs/architecture/databasemodel.md)
-- sales pipeline architecture and documentation [here](docs/architecture/salespipeline.md)
-
 ## Data and deployment
 
 Customers, contacts and status history are saved in SQLite through EF Core. 
