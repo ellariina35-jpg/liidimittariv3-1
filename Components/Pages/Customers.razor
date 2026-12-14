@@ -1,0 +1,115 @@
+@page "/customers"
+@inherits LanguageAwarePage
+@using liidimittari.Services
+@inject CustomerStore CustomerStore
+@inject NavigationManager Navigation
+@inject UiLanguageService Lang
+
+<PageTitle>@Lang.T("Customers")</PageTitle>
+
+<h1>@Lang.T("Customers")</h1>
+
+<div class="mb-3">
+    <label class="form-label">@Lang.T("Search")</label>
+    <input class="form-control" placeholder="@Lang.T("SearchPlaceholder")" @bind="searchText" />
+</div>
+
+<div class="mb-3">
+    <label class="form-label" for="customer-sort">@Lang.T("SortBy")</label>
+    <select id="customer-sort" class="form-select" @bind="sortBy">
+        <option value="Name">@Lang.T("SortName")</option>
+        <option value="Company">@Lang.T("SortCompany")</option>
+        <option value="CreatedAt">@Lang.T("SortCreatedAt")</option>
+        <option value="Status">@Lang.T("SortStatus")</option>
+    </select>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Lang.T("CustomerName")</th>
+            <th>@Lang.T("City")</th>
+            <th>@Lang.T("Revenue")</th>
+            <th>@Lang.T("ContactPerson")</th>
+            <th>@Lang.T("ProcessStatus")</th>
+            <th>@Lang.T("CreatedAt")</th>
+            <th>@Lang.T("CreatedBy")</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!FilteredCustomers.Any())
+        {
+            <tr>
+                <td colspan="8"><em>@Lang.T("NoCustomersFound")</em></td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var customer in FilteredCustomers)
+            {
+                <tr role="link" tabindex="0" aria-label="@($"{Lang.T("Open")} {customer.CustomerName}")" style="cursor: pointer;" @onclick="() => OpenCustomer(customer.Id)" @onkeydown="args => OpenCustomerOnEnter(args, customer.Id)">
+                    <td>@customer.CustomerName</td>
+                    <td>@customer.City</td>
+                    <td>@customer.Revenue.ToString("C0", Lang.Culture)</td>
+                    <td>@customer.ContactName</td>
+                    <td>@Lang.T($"Status_{customer.ProcessStatus}")</td>
+                    <td><time datetime="@DateTime.SpecifyKind(customer.CreatedAt, DateTimeKind.Utc).ToString("O")" data-client-local-time data-locale="@Lang.Culture.Name">@customer.CreatedAt.ToString("g", Lang.Culture)</time></td>
+                    <td>@DisplayCreatedBy(customer.CreatedBy)</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="@Lang.T("Delete")" aria-label="@Lang.T("Delete")" @onclick="() => DeleteCustomer(customer.Id)" @onclick:stopPropagation="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1 0-2H5.5l.5-1h4l.5 1h2.5a1 1 0 0 1 1 1M4 4v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4zM5 3h6l-.5-1h-5z" />
+                            </svg>
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@code {
+    private string searchText = string.Empty;
+    private CustomerSortOption sortBy = CustomerSortOption.Company;
+    private List<Customer> customers = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        customers = await CustomerStore.GetAllAsync();
+    }
+
+    private IEnumerable<Customer> FilteredCustomers
+    {
+        get
+        {
+            var filtered = CustomerStore.Search(customers, searchText, status => Lang.T($"Status_{status}"));
+            return CustomerStore.SortCustomers(filtered, sortBy, Lang.Culture);
+        }
+    }
+
+    private string DisplayCreatedBy(string? createdBy) =>
+        string.IsNullOrWhiteSpace(createdBy) || createdBy == "Unknown" ? Lang.T("Unknown") : createdBy;
+
+    private void OpenCustomer(Guid id)
+    {
+        Navigation.NavigateTo($"/customers/{id}");
+    }
+
+    private void OpenCustomerOnEnter(KeyboardEventArgs args, Guid id)
+    {
+        if (args.Key == "Enter")
+        {
+            OpenCustomer(id);
+        }
+    }
+
+    private async Task DeleteCustomer(Guid id)
+    {
+        if (await CustomerStore.DeleteAsync(id))
+        {
+            customers.RemoveAll(customer => customer.Id == id);
+        }
+    }
+}

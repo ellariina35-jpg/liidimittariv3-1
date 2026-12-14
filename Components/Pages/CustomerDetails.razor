@@ -1,0 +1,149 @@
+@page "/customers/{Id:guid}"
+@inherits LanguageAwarePage
+@using liidimittari.Services
+@inject CustomerStore CustomerStore
+@inject NavigationManager Navigation
+@inject UiLanguageService Lang
+@inject NotificationService Notices
+
+<PageTitle>@Lang.T("CustomerDetails")</PageTitle>
+
+<h1>@Lang.T("CustomerDetails")</h1>
+
+@if (editableCustomer is null)
+{
+    <p><em>@Lang.T("CustomerNotFound")</em></p>
+}
+else
+{
+    <div class="mb-3 text-muted">
+        <span>@Lang.T("CreatedAt"): <time datetime="@DateTime.SpecifyKind(editableCustomer.CreatedAt, DateTimeKind.Utc).ToString("O")" data-client-local-time data-locale="@Lang.Culture.Name">@editableCustomer.CreatedAt.ToString("g", Lang.Culture)</time></span>
+        <span class="ms-3">@Lang.T("CreatedBy"): @DisplayCreatedBy(editableCustomer.CreatedBy)</span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">@Lang.T("CustomerName")</label>
+        <input class="form-control" maxlength="200" @bind="editableCustomer.CustomerName" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">@Lang.T("ProcessStatus")</label>
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge text-bg-secondary">@Lang.T($"Status_{editableCustomer.ProcessStatus}")</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="ToggleStatusEditor">
+                @Lang.T("ChangeStatus")
+            </button>
+        </div>
+
+        @if (showStatusEditor)
+        {
+            <select class="form-select mb-2" @bind="editableCustomer.ProcessStatus">
+                @foreach (var status in Enum.GetValues<CustomerProcessStatus>())
+                {
+                    <option value="@status">@Lang.T($"Status_{status}")</option>
+                }
+            </select>
+
+            <label class="form-label">@Lang.T("StatusNote")</label>
+            <textarea class="form-control mb-2" rows="3" maxlength="1000" @bind="statusNote"></textarea>
+
+            <label class="form-label">@Lang.T("NeedsActionsQuestion")</label>
+            <div class="btn-group">
+                <button type="button"
+                        class="btn @(needsAction ? "btn-success" : "btn-outline-success")"
+                        @onclick="() => needsAction = true">
+                    @Lang.T("Yes")
+                </button>
+                <button type="button"
+                        class="btn @(!needsAction ? "btn-secondary" : "btn-outline-secondary")"
+                        @onclick="() => needsAction = false">
+                    @Lang.T("No")
+                </button>
+            </div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">@Lang.T("City")</label>
+        <input class="form-control" maxlength="200" @bind="editableCustomer.City" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">@Lang.T("Revenue")</label>
+        <input type="number" step="0.01" class="form-control" @bind="editableCustomer.Revenue" />
+    </div>
+
+    @* Status history section *@
+    <section class="customer-details-section">
+        <h4>@Lang.T("StatusHistory")</h4>
+        <ul class="list-group mb-3">
+            <li class="list-group-item">
+                <div><strong><time datetime="@DateTime.SpecifyKind(editableCustomer.CreatedAt, DateTimeKind.Utc).ToString("O")" data-client-local-time data-locale="@Lang.Culture.Name">@editableCustomer.CreatedAt.ToString("g", Lang.Culture)</time></strong> - @Lang.T("CustomerCreated")</div>
+                <div>@Lang.T("CreatedBy"): @DisplayCreatedBy(editableCustomer.CreatedBy)</div>
+            </li>
+            @foreach (var update in editableCustomer.StatusUpdates.OrderByDescending(x => x.CreatedAt))
+            {
+                <li class="list-group-item">
+                    <div><strong><time datetime="@DateTime.SpecifyKind(update.CreatedAt, DateTimeKind.Utc).ToString("O")" data-client-local-time data-locale="@Lang.Culture.Name">@update.CreatedAt.ToString("g", Lang.Culture)</time></strong> - @Lang.T($"Status_{update.Status}")@(string.IsNullOrWhiteSpace(update.CreatedBy) ? "" : $" - {update.CreatedBy}")</div>
+                    <div>@update.Note</div>
+                    <div>@Lang.T("NeedsActions"): @(update.NeedsAction ? Lang.T("Yes") : Lang.T("No"))</div>
+                </li>
+            }
+        </ul>
+    </section>
+
+    @* Contacts section *@
+    <section class="customer-details-section">
+        <h4>@Lang.T("Contacts")</h4>
+
+        @foreach (var contactEntry in editableCustomer.Contacts.Select((customerContact, contactIndex) => new { customerContact, contactIndex }))
+        {
+            <div class="border rounded p-3 mb-3" @key="contactEntry.customerContact.Id">
+                <div class="mb-2">
+                    <label class="form-label">@Lang.T("ContactName")</label>
+                    <input class="form-control" maxlength="200"
+                           @bind:get="contactEntry.customerContact.Name"
+                           @bind:set="value => editableCustomer.Contacts[contactEntry.contactIndex].Name = value" />
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">@Lang.T("ContactTitle")</label>
+                    <input class="form-control" maxlength="200"
+                           @bind:get="contactEntry.customerContact.Title"
+                           @bind:set="value => editableCustomer.Contacts[contactEntry.contactIndex].Title = value" />
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">@Lang.T("ContactEmail")</label>
+                    <input type="email" class="form-control" maxlength="200"
+                           @bind:get="contactEntry.customerContact.Email"
+                           @bind:set="value => editableCustomer.Contacts[contactEntry.contactIndex].Email = value" />
+                </div>
+
+                <label class="form-label">@Lang.T("PhoneNumbers")</label>
+                @foreach (var phoneEntry in contactEntry.customerContact.PhoneNumbers.Select((phoneNumber, phoneIndex) => new { phoneNumber, phoneIndex }))
+                {
+                    <div class="input-group mb-2" @key="@($"{contactEntry.customerContact.Id}-{phoneEntry.phoneIndex}")">
+                        <input type="tel" inputmode="tel" class="form-control"
+                               @bind:get="phoneEntry.phoneNumber"
+                               @bind:set="value => editableCustomer.Contacts[contactEntry.contactIndex].PhoneNumbers[phoneEntry.phoneIndex] = PhoneNumberRules.Sanitize(value)"
+                               @bind:event="oninput" />
+                        <button type="button"
+                                class="btn btn-outline-danger"
+                                @onclick="() => RemovePhone(contactEntry.contactIndex, phoneEntry.phoneIndex)">
+                            @Lang.T("Remove")
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+
+        <button type="button" class="btn btn-outline-primary mb-3" @onclick="AddContact">@Lang.T("AddContactPerson")</button>
+    </section>
+
+    <div>
+        <button class="btn btn-primary me-2" @onclick="Save">@Lang.T("Save")</button>
+        <button class="btn btn-secondary" @onclick="Back">@Lang.T("Back")</button>
+    </div>
+
+}

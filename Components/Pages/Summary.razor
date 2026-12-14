@@ -1,0 +1,79 @@
+﻿@page "/summary"
+@inherits LanguageAwarePage
+@using liidimittari.Services
+@inject CustomerStore CustomerStore
+@inject UiLanguageService Lang
+
+<PageTitle>@Lang.T("Summary")</PageTitle>
+
+<h1>@Lang.T("Summary")</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="border rounded p-3">
+            <strong>@Lang.T("TotalCustomers")</strong>
+            <div>@totalCustomers</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="border rounded p-3">
+            <strong>@Lang.T("ActiveCustomers")</strong>
+            <div>@activePipelineCustomers</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="border rounded p-3">
+            <strong>@Lang.T("InSalesPipeline")</strong>
+            <div>@wonCustomers</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="border rounded p-3">
+            <strong>@Lang.T("ClosedCustomers")</strong>
+            <div>@lostCustomers</div>
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Lang.T("Status")</th>
+            <th>@Lang.T("Count")</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var status in Enum.GetValues<CustomerProcessStatus>())
+        {
+            <tr>
+                <td>@Lang.T($"Status_{status}")</td>
+                <td>@GetCount(status)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Customer> customers = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        customers = await CustomerStore.GetAllAsync();
+    }
+
+    private int totalCustomers => customers.Count;
+
+    // 1-5 = active pipeline (pre-terminal)
+    private int activePipelineCustomers => customers.Count(customer =>
+        customer.ProcessStatus is CustomerProcessStatus.NotContacted
+        or CustomerProcessStatus.Contacted
+        or CustomerProcessStatus.DemoCompleted
+        or CustomerProcessStatus.OfferMade
+        or CustomerProcessStatus.WaitingCustomer);
+
+    private int wonCustomers => customers.Count(customer => customer.ProcessStatus == CustomerProcessStatus.SaleCompletedWon);
+    private int lostCustomers => customers.Count(customer => customer.ProcessStatus == CustomerProcessStatus.DeclinedLost);
+
+    private int GetCount(CustomerProcessStatus status) =>
+        customers.Count(customer => customer.ProcessStatus == status);
+}

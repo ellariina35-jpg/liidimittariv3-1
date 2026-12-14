@@ -1,0 +1,55 @@
+﻿@using liidimittari.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@implements IDisposable
+@inject UiLanguageService Lang
+@inject AuthenticationStateProvider AuthState
+
+<header class="app-header">
+    <div class="header-inner">
+        <a class="brand" href="" aria-label="Startide">
+            <img src="@Assets["startide_logo_dark1x.png"]" alt="Startide" />
+        </a>
+        <div class="header-controls">
+            @if (!string.IsNullOrWhiteSpace(userName))
+            {
+                <div class="account">
+                    <span>@Lang.T("LoggedInAs") <strong class="account-name">@userName</strong></span>
+                    <a href="/.auth/logout?post_logout_redirect_uri=/.auth/login/aad">@Lang.T("Logout")</a>
+                </div>
+            }
+            <div class="language-switch" role="group" aria-label="@Lang.T("Language")">
+                <button type="button" class="language-button @(Lang.IsFinnish ? "selected" : "")" aria-pressed="@Lang.IsFinnish" lang="fi" @onclick="Lang.UseFinnish">Suomeksi</button>
+                <button type="button" class="language-button @(!Lang.IsFinnish ? "selected" : "")" aria-pressed="@(!Lang.IsFinnish)" lang="en" @onclick="Lang.UseEnglish">English</button>
+            </div>
+        </div>
+    </div>
+</header>
+<div class="header-band" aria-hidden="true"></div>
+<nav class="tabs" aria-label="@Lang.T("Navigation")">
+    <NavLink class="tab" href="" Match="NavLinkMatch.All">@Lang.T("Dashboard")</NavLink>
+    <NavLink class="tab" href="customers/new">@Lang.T("NewCustomer")</NavLink>
+    <NavLink class="tab" href="customers" Match="NavLinkMatch.All">@Lang.T("Customers")</NavLink>
+    <NavLink class="tab" href="summary">@Lang.T("Summary")</NavLink>
+</nav>
+
+@code {
+    private string? userName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthState.GetAuthenticationStateAsync()).User;
+        userName = user.Identity?.IsAuthenticated == true ? user.Identity.Name : null;
+    }
+
+    protected override void OnInitialized()
+    {
+        Lang.OnChange += HandleLanguageChanged;
+    }
+
+    private void HandleLanguageChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Lang.OnChange -= HandleLanguageChanged;
+    }
+}

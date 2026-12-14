@@ -1,0 +1,100 @@
+.app-header {
+    background: white;
+}
+
+.header-inner {
+    min-height: 6rem;
+    padding: 1rem clamp(1rem, 4vw, 3rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: block;
+    width: 200px;
+    max-width: 100%;
+}
+
+.brand img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.header-controls, .account, .language-switch {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.account-name {
+    overflow-wrap: anywhere;
+}
+
+.account a {
+    color: var(--startide-color-blue);
+}
+
+.language-switch {
+    gap: 0.25rem;
+}
+
+.language-button {
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--startide-color-blue);
+    border-radius: 0.25rem;
+    background: white;
+    color: var(--startide-color-blue);
+}
+
+.language-button.selected {
+    background: var(--startide-color-blue);
+    color: white;
+}
+
+.language-button:focus-visible, .tabs ::deep .tab:focus-visible {
+    outline: 2px solid var(--startide-color-blue);
+    outline-offset: 3px;
+}
+
+.header-band {
+    height: 0.75rem;
+    background: var(--startide-color-blue);
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    padding: 0 clamp(1rem, 4vw, 3rem);
+    border-bottom: 1px solid #d6d5d5;
+    background: white;
+}
+
+.tabs ::deep .tab {
+    display: block;
+    padding: 1rem 0.75rem 0.8rem;
+    border-bottom: 0.2rem solid transparent;
+    color: var(--startide-color-grey);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tabs ::deep .tab:hover, .tabs ::deep .tab.active {
+    border-bottom-color: var(--startide-color-blue);
+    color: var(--startide-color-blue);
+}
+
+@media (max-width: 640.98px) {
+    .header-inner {
+        align-items: flex-start;
+    }
+
+    .header-controls, .account {
+        gap: 0.5rem 1rem;
+    }
+}

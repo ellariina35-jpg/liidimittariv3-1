@@ -1,0 +1,55 @@
+﻿@inherits LayoutComponentBase
+@using liidimittari.Services
+@implements IDisposable
+@inject UiLanguageService Lang
+@inject NotificationService Notices
+
+<div class="app-shell">
+    <NavMenu />
+
+    <main>
+        <article class="content app-content">
+            @Body
+        </article>
+    </main>
+    <div class="blue-band" aria-hidden="true"></div>
+</div>
+
+@if (Notices.Notices.Count > 0)
+{
+    <div class="app-toast-stack">
+        @foreach (var notice in Notices.Notices)
+        {
+            var id = notice.Id;
+            <div class="app-toast app-toast-@notice.Kind.ToString().ToLowerInvariant()" role="alert">
+                <div>
+                    <time class="text-muted d-block" datetime="@DateTime.SpecifyKind(notice.CreatedAt, DateTimeKind.Utc).ToString("O")" data-client-local-time data-locale="@Lang.Culture.Name" data-time-style="medium">@notice.CreatedAt.ToString("d.M.yyyy HH:mm:ss")</time>
+                    <span>@notice.Message</span>
+                </div>
+                <button type="button" class="btn-close" aria-label="Close" @onclick="() => Notices.Dismiss(id)"></button>
+            </div>
+        }
+    </div>
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    @Lang.T("UnhandledError")
+    <a href="." class="reload">@Lang.T("Reload")</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Notices.OnChange += HandleChange;
+        Lang.OnChange += HandleChange;
+    }
+
+    private void HandleChange() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Notices.OnChange -= HandleChange;
+        Lang.OnChange -= HandleChange;
+    }
+}

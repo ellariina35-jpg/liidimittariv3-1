@@ -1,0 +1,55 @@
+﻿@page "/"
+@inherits LanguageAwarePage
+@using liidimittari.Services
+@inject CustomerStore CustomerStore
+@inject UiLanguageService Lang
+
+<PageTitle>@Lang.T("Dashboard")</PageTitle>
+
+<h1>@Lang.T("Hello")</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="border rounded p-3 h-100">
+            <strong>@Lang.T("TotalCustomers")</strong>
+            <div class="fs-3">@TotalCustomers</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="border rounded p-3 h-100">
+            <strong>@Lang.T("ActiveCustomers")</strong>
+            <div class="fs-3">@ActiveCustomers</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="border rounded p-3 h-100">
+            <strong>@Lang.T("NeedsActionYes")</strong>
+            <div class="fs-3">@NeedsActionYesCount</div>
+        </div>
+    </div>
+</div>
+
+<a class="btn btn-primary" href="/customers/new">@Lang.T("AddNewCustomerHere")</a>
+
+@code {
+    private List<Customer> customers = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        customers = await CustomerStore.GetAllAsync();
+    }
+
+    private int TotalCustomers => customers.Count;
+
+    private int ActiveCustomers => customers.Count(customer =>
+        customer.ProcessStatus is CustomerProcessStatus.NotContacted
+        or CustomerProcessStatus.Contacted
+        or CustomerProcessStatus.DemoCompleted
+        or CustomerProcessStatus.OfferMade
+        or CustomerProcessStatus.WaitingCustomer);
+
+    private int NeedsActionYesCount =>
+        customers.Sum(customer => customer.StatusUpdates.Count(update => update.NeedsAction));
+}

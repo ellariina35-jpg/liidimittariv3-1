@@ -1,0 +1,8 @@
+﻿@page "/not-found"
+@layout MainLayout
+@inherits LanguageAwarePage
+@using liidimittari.Services
+@inject UiLanguageService Lang
+
+<h3>@Lang.T("NotFound")</h3>
+<p>@Lang.T("NotFoundText")</p>

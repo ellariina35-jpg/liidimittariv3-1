@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="liidimittari.csproj" />
+  <Project Path="MiniCRMTests/MiniCRMTests.csproj" />
+</Solution>
