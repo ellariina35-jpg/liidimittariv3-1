@@ -24,9 +24,6 @@ MiniCRM is a lightweight Blazor CRM for managing customers and tracking opportun
 - Bootstrap
 - SQLite database with EF Core
 
-Inter is hosted locally under `wwwroot/fonts/inter` and is distributed under the SIL Open Font License included there. The app does not need Google Fonts to load it.
-
-
 ## Language Support
 
 - Use the app's English and Finnish UI translations.
@@ -38,10 +35,6 @@ Inter is hosted locally under `wwwroot/fonts/inter` and is distributed under the
 - [Database model diagram (DGML)](docs/architecture/AppDbContext.dgml)
 - database plan and architecture [here](docs/architecture/databasemodel.md)
 - sales pipeline architecture and documentation [here](docs/architecture/salespipeline.md)
-
-## Experimental features
-- [Liidimittari vol2](docs/Experimental/liidimittarivol2.md)
-
 
 ## Data and deployment
 
