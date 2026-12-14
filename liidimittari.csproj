@@ -15,9 +15,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="docs\**" />
     <Compile Remove="MiniCRMTests/**" />
+    <Content Remove="docs\**" />
     <Content Remove="MiniCRMTests/**" />
+    <EmbeddedResource Remove="docs\**" />
     <EmbeddedResource Remove="MiniCRMTests/**" />
+    <None Remove="docs\**" />
     <None Remove="MiniCRMTests/**" />
   </ItemGroup>
 
