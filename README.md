@@ -48,16 +48,3 @@ Inter is hosted locally under `wwwroot/fonts/inter` and is distributed under the
 Customers, contacts and status history are saved in SQLite through EF Core. 
 Configure Azure App Service EasyAuth with a Microsoft Entra app registration set to **single tenant** (accounts in this organizational directory only) and require authentication. Set the App Service application setting `ENTRA_TENANT_ID` to that directory's tenant ID. The app rejects App Service startup if this setting is missing or invalid, and rejects requests whose EasyAuth principal has no matching tenant claim. This check is defense in depth; the application depends on EasyAuth being enabled and configured to validate users and issue the principal headers. Signed-in users can log out from the header; the link uses the EasyAuth logout endpoint and returns to the Microsoft Entra sign-in flow (`/.auth/login/aad`).
 
-
-## Dotnet test 
-
--run 8 test bf build (dotnetcomponent & sqldatabase)
-
-
-## GitHub
-
-- Repository: [Startide-AI/MiniCRM](https://github.com/Startide-AI/MiniCRM)
-- Report a bug or request a feature: [Open an issue](https://github.com/Startide-AI/MiniCRM/issues/new/choose)
-- Browse open pull requests: [Pull requests](https://github.com/Startide-AI/MiniCRM/pulls)
-
-Please include steps to reproduce when reporting a bug. Do not include real customer information in issues or pull requests.
