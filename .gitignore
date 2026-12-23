@@ -484,6 +484,9 @@ $RECYCLE.BIN/
 
 /appsettings.Development.json
 
+# Documentation
+/docs/
+
 # Local development database and SQLite sidecar files
 /local_dev.db
 /local_dev.db-shm
